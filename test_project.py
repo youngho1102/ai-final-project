@@ -61,3 +61,62 @@ def test_수치열이_없는_행은_키_오류가_발생한다():
 
     with pytest.raises(KeyError):
         정제([행], 설정)
+
+ 
+def test_분류_검색():
+    from main import 분류_찾기
+
+    기록 = [
+        ("2026-12-01", "식비", 5000),
+        ("2026-12-02", "교통", 3000),
+        ("2026-12-03", "식비", 8000),
+    ]
+
+    assert 분류_찾기(기록, "식비") == [
+        ("2026-12-01", "식비", 5000),
+        ("2026-12-03", "식비", 8000),
+    ]
+
+
+def test_없는_분류_검색():
+    from main import 분류_찾기
+
+    기록 = [("2026-12-01", "식비", 5000)]
+
+    assert 분류_찾기(기록, "의료") == []
+
+
+def test_CSV_내보내기(tmp_path):
+    import csv
+    from main import 내보내기
+
+    기록 = [
+        ("2026-12-01", "식비", 5000),
+        ("2026-12-02", "교통", 3000),
+        ("2026-12-03", "식비", 8000),
+    ]
+
+    파일 = tmp_path / "결과.csv"
+    내보내기(기록, 파일)
+
+    with open(파일, encoding="utf-8-sig") as f:
+        결과 = list(csv.reader(f))
+
+    assert 결과 == [
+        ["분류", "합계", "건수", "최댓값"],
+        ["식비", "13000", "2", "8000"],
+        ["교통", "3000", "1", "3000"],
+    ]
+
+
+def test_기존_CSV_덮어쓰기_방지(tmp_path):
+    import pytest
+    from main import 내보내기
+
+    파일 = tmp_path / "결과.csv"
+    파일.write_text("기존 내용", encoding="utf-8")
+
+    with pytest.raises(FileExistsError):
+        내보내기([("2026-12-01", "식비", 5000)], 파일)
+
+    assert 파일.read_text(encoding="utf-8") == "기존 내용"
