@@ -81,6 +81,22 @@ def 분류_찾기(남김, 찾을_분류):
 
     return 결과
 
+def 내보내기(남김, 경로):
+    """분류별 합계, 건수, 최댓값을 CSV 파일로 저장한다."""
+    결과 = 묶기(남김)
+
+    with open(경로, "x", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계", "건수", "최댓값"])
+
+        for 분류 in sorted(결과, key=lambda k: -결과[k][0]):
+            쓰기.writerow([
+                분류,
+                결과[분류][0],
+                결과[분류][1],
+                결과[분류][2]
+            ])
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
@@ -111,6 +127,7 @@ def 분석하고_출력하기(남김, 설정):
 def main():
     파서 = argparse.ArgumentParser()
     파서.add_argument("--분류", help="검색할 분류 이름")
+    파서.add_argument("--csv", help="결과를 저장할 CSV 파일 이름")
     인자 = 파서.parse_args()
 
     설정 = config.설정()
@@ -134,6 +151,13 @@ def main():
             return
 
     분석하고_출력하기(남김, 설정)
+
+    if 인자.csv is not None:
+        try:
+            내보내기(남김, 인자.csv)
+            print("CSV 파일 저장 완료: %s" % 인자.csv)
+        except FileExistsError:
+            print("이미 존재하는 파일입니다. 다른 이름을 지정하세요.")
 
 
 if __name__ == "__main__":
