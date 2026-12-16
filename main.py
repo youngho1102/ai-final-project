@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import argparse
 
 import config
 
@@ -70,6 +71,15 @@ def 표_찍기(제목, 표, 단위):
     for 분류 in sorted(표, key=lambda k: -표[k]):
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
 
+def 분류_찾기(남김, 찾을_분류):
+    """지정한 분류의 기록만 반환한다."""
+    결과 = []
+
+    for 날짜, 분류, 값 in 남김:
+        if 분류 == 찾을_분류:
+            결과.append((날짜, 분류, 값))
+
+    return 결과
 
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
@@ -99,6 +109,10 @@ def 분석하고_출력하기(남김, 설정):
 
 
 def main():
+    파서 = argparse.ArgumentParser()
+    파서.add_argument("--분류", help="검색할 분류 이름")
+    인자 = 파서.parse_args()
+
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
@@ -110,6 +124,14 @@ def main():
     print("버린 행 수: %d  (%s)" % (
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
+
+    if 인자.분류 is not None:
+        남김 = 분류_찾기(남김, 인자.분류)
+        print("검색 결과: %s (%d건)" % (인자.분류, len(남김)))
+
+        if len(남김) == 0:
+            print("해당 분류의 기록이 없습니다.")
+            return
 
     분석하고_출력하기(남김, 설정)
 
